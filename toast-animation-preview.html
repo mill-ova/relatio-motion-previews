@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatio · Toast — превью анімації</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; font-family: Poppins, sans-serif; background: #f7f7f7; color: #0d0d0d; display: flex; flex-direction: column; align-items: center; padding: 32px 16px; }
+  h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+  .sub { font-size: 13px; color: #6b6b6b; margin: 0 0 24px; text-align: center; max-width: 560px; line-height: 1.5; }
+  .wrap { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+  .panel { display: flex; flex-direction: column; gap: 8px; min-width: 220px; max-width: 260px; }
+  .panel span.h { font-size: 13px; color: #6b6b6b; }
+  button { font-family: Poppins, sans-serif; font-size: 13px; font-weight: 500; padding: 10px 14px; border-radius: 999px; border: 1px solid #e2e2e2; background: #fff; cursor: pointer; text-align: left; }
+  button:hover { background: #f2f2f2; }
+  label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #444; }
+  .note { font-size: 12px; color: #8a8a8a; line-height: 1.5; margin-top: 4px; }
+  .spec { font-size: 12px; color: #8a8a8a; line-height: 1.7; margin-top: 24px; max-width: 560px; }
+  .spec b { color: #444; font-weight: 600; }
+  #phone { position: relative; width: 300px; height: 600px; border-radius: 36px; overflow: hidden; background: #0b0b0b; box-shadow: 0 12px 40px rgba(0,0,0,.18); }
+  #island { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 86px; height: 24px; border-radius: 14px; background: #000; z-index: 30; }
+  #topbar { position: absolute; top: 0; left: 0; right: 0; height: 86px; z-index: 20; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 14px 8px; box-sizing: border-box; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  #topbar .btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  #topbar .ttl { font-size: 13px; font-weight: 500; }
+  #content { position: absolute; inset: 0; padding: 106px 20px 0; z-index: 1; box-sizing: border-box; }
+  #content .big { font-size: 24px; font-weight: 500; margin: 8px 0 16px; }
+  #content .block { height: 64px; border-radius: 18px; margin-bottom: 12px; }
+  #toast { position: absolute; left: 50%; top: 94px; z-index: 25; display: none; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: grab; user-select: none; touch-action: none; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+  #toast svg { width: 16px; height: 16px; }
+  #timer { position: absolute; top: 140px; left: 50%; transform: translateX(-50%); z-index: 25; font-size: 11px; display: none; }
+</style>
+</head>
+<body>
+<h1>Toast — превью анімації</h1>
+<p class="sub">Поява: зсув 24 вниз + fade, spring 350 мс · На екрані: 3 с (Warning/Danger — 5 с) · Зникнення: зсув угору + fade 200 мс · Свайп угору — закрити · З Top Bar — стає під ним, відступ 8</p>
+<div class="wrap">
+  <div id="phone">
+    <div id="island"></div>
+    <div id="topbar"><div class="btn">←</div><span class="ttl">Title</span><div class="btn">✕</div></div>
+    <div id="content"><div class="big">Title</div><div class="block"></div><div class="block"></div><div class="block"></div></div>
+    <div id="toast"><svg id="ticon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg><span id="ttext">Toast message</span></div>
+    <div id="timer"></div>
+  </div>
+  <div class="panel">
+    <span class="h">Викликати тост</span>
+    <button data-s="neutral">Neutral · 3 с</button>
+    <button data-s="success">Success · 3 с</button>
+    <button data-s="info">Info · 3 с</button>
+    <button data-s="warning">Warning · 5 с</button>
+    <button data-s="danger">Danger · 5 с</button>
+    <label><input type="checkbox" id="light"> Light-тема</label>
+    <label><input type="checkbox" id="bar" checked> Top Bar на екрані</label>
+    <p class="note">Свайп чи драг угору по тосту — закрити одразу. Новий тост замінює поточний за 150 мс.</p>
+  </div>
+</div>
+<p class="spec"><b>Спека для розробки:</b> позиція top-center, 8 від safe area (з Top Bar — під баром, відступ 8); один тост на екрані, новий замінює попередній (out 150 мс). Поява: translateY(-24→0) + opacity 0→1, spring ≈350 мс (iOS damping 0.8, тут cubic-bezier(.34,1.4,.64,1)). Автозакриття: 3000 мс, Warning/Danger — 5000 мс. Зникнення: translateY(0→-24) + opacity 1→0, ease-in 200 мс. Токени: Tint bg/secondary-60 (статусні bg/{status} @60) + Glass/Button, stroke border/default, тінь Elevation/200 · Overlay, текст Body/Medium/Semibold text/{status}, іконка 24 icon/{status}.</p>
+<script>
+const THEMES = {
+ dark: { phone:'#0b0b0b', block:'rgba(255,255,255,.08)', title:'#fff', bar:'rgba(20,20,20,.55)', barBorder:'rgba(255,255,255,.14)', btnBg:'rgba(255,255,255,.1)',
+  neutral:{bg:'rgba(60,60,60,.75)', fg:'#ffffff'}, success:{bg:'rgba(18,80,10,.65)', fg:'#4ade4a'}, warning:{bg:'rgba(96,74,0,.65)', fg:'#ffd43b'}, danger:{bg:'rgba(110,25,15,.65)', fg:'#ff8a75'}, info:{bg:'rgba(12,50,110,.65)', fg:'#6db2ff'} },
+ light: { phone:'#f5f5f5', block:'rgba(0,0,0,.06)', title:'#0d0d0d', bar:'rgba(255,255,255,.6)', barBorder:'rgba(0,0,0,.08)', btnBg:'rgba(0,0,0,.05)',
+  neutral:{bg:'rgba(255,255,255,.75)', fg:'#0d0d0d'}, success:{bg:'rgba(233,252,218,.8)', fg:'#12a300'}, warning:{bg:'rgba(255,244,198,.85)', fg:'#8a6a00'}, danger:{bg:'rgba(255,226,220,.85)', fg:'#c0271a'}, info:{bg:'rgba(219,234,254,.85)', fg:'#1c5fd4'} }
+};
+const ICONS = {
+ neutral:'<path d="M12 17.75l-6.172 3.245 1.179-6.873-4.993-4.867 6.9-1.002L12 2l3.086 6.253 6.9 1.002-4.993 4.867 1.179 6.873z"/>',
+ success:'<circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/>',
+ warning:'<path d="M10.24 3.957l-8.422 14.06A1.989 1.989 0 0 0 3.518 21h16.845a1.989 1.989 0 0 0 1.7-2.983L13.64 3.957a1.989 1.989 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+ danger:'<circle cx="12" cy="12" r="9"/><path d="M10 10l4 4m0 -4l-4 4"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/>'
+};
+const phone=document.getElementById('phone'), toast=document.getElementById('toast'), ticon=document.getElementById('ticon'), topbar=document.getElementById('topbar'), timerEl=document.getElementById('timer'), lightCb=document.getElementById('light'), barCb=document.getElementById('bar');
+let mode='dark', hideT=null, tickT=null, state='idle';
+function topY(){ return barCb.checked ? 94 : 44; }
+function applyTheme(){
+ mode = lightCb.checked ? 'light' : 'dark';
+ const t = THEMES[mode];
+ phone.style.background=t.phone;
+ topbar.style.background=t.bar;
+ const kids=document.getElementById('content').children;
+ kids[0].style.color=t.title;
+ for(let i=1;i<kids.length;i++) kids[i].style.background=t.block;
+ topbar.querySelectorAll('.btn').forEach(d=>{ d.style.background=t.btnBg; d.style.borderColor=t.barBorder; d.style.color=t.title; });
+ topbar.querySelector('.ttl').style.color=t.title;
+}
+function applyBar(){ topbar.style.display=barCb.checked?'flex':'none'; if(state!=='idle'){ toast.style.top=topY()+'px'; timerEl.style.top=(topY()+46)+'px'; } }
+lightCb.onchange=applyTheme; barCb.onchange=applyBar;
+function clearTimers(){ clearTimeout(hideT); clearInterval(tickT); hideT=tickT=null; }
+function show(status){
+ const go=()=>{
+  clearTimers();
+  const t=THEMES[mode][status];
+  toast.style.display='flex'; toast.style.background=t.bg; toast.style.color=t.fg;
+  toast.style.borderColor = mode==='light'?'rgba(0,0,0,.08)':'rgba(255,255,255,.14)';
+  ticon.innerHTML=ICONS[status];
+  toast.style.top=topY()+'px';
+  toast.style.transition='none';
+  toast.style.transform='translate(-50%,-24px)'; toast.style.opacity='0';
+  void toast.offsetWidth;
+  toast.style.transition='transform 350ms cubic-bezier(.34,1.4,.64,1), opacity 350ms ease-out';
+  toast.style.transform='translate(-50%,0)'; toast.style.opacity='1';
+  state='shown';
+  const dur=(status==='warning'||status==='danger')?5:3;
+  let left=dur;
+  timerEl.style.display='block'; timerEl.style.top=(topY()+46)+'px'; timerEl.textContent=left+' с';
+  timerEl.style.color = mode==='light'?'rgba(0,0,0,.4)':'rgba(255,255,255,.45)';
+  tickT=setInterval(()=>{ left--; timerEl.textContent=left>0?left+' с':''; },1000);
+  hideT=setTimeout(()=>hide(200), dur*1000);
+ };
+ if(state==='shown'){ hide(150, go); } else go();
+}
+function hide(ms, then){
+ clearTimers(); timerEl.style.display='none';
+ toast.style.transition='transform '+ms+'ms ease-in, opacity '+ms+'ms ease-in';
+ toast.style.transform='translate(-50%,-24px)'; toast.style.opacity='0';
+ state='hiding';
+ setTimeout(()=>{ toast.style.display='none'; state='idle'; if(then) then(); }, ms+20);
+}
+document.querySelectorAll('button[data-s]').forEach(b=>{ b.onclick=()=>show(b.dataset.s); });
+let dragY=null;
+toast.addEventListener('pointerdown', e=>{ dragY=e.clientY; toast.setPointerCapture(e.pointerId); });
+toast.addEventListener('pointermove', e=>{ if(dragY===null||state!=='shown') return; const dy=Math.min(0,e.clientY-dragY); toast.style.transition='none'; toast.style.transform='translate(-50%,'+dy+'px)'; if(dy<-30){ dragY=null; hide(150); } });
+toast.addEventListener('pointerup', ()=>{ if(dragY!==null&&state==='shown'){ toast.style.transition='transform 200ms cubic-bezier(.34,1.4,.64,1)'; toast.style.transform='translate(-50%,0)'; } dragY=null; });
+applyTheme(); applyBar();
+setTimeout(()=>show('success'), 600);
+</script>
+</body>
+</html>
